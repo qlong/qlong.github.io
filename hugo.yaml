@@ -1,0 +1,21 @@
+baseURL: "https://qlong.github.io/"
+languageCode: "en-us"
+title: "Qiegang Long"
+theme: "PaperMod"
+paginate: 10
+
+params:
+  homeInfoParams:
+    Title: "Qiegang Long"
+  socialIcons:
+    - name: github
+      url: "https://github.com/qlong"
+
+
+  showReadingTime: true
+  showToc: true
+  tocOpen: false
+  showCodeCopyButtons: true
+
+menu:
+
