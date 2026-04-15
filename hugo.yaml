@@ -1,4 +1,8 @@
 baseURL: "https://qlong.github.io/"
+# Recommended for GitHub Actions builds (see Hugo “Host on GitHub Pages” docs).
+caches:
+  images:
+    dir: :cacheDir/images
 languageCode: "en-us"
 title: "Q's Engineering notes: data & lakes"
 copyright: "© Qiegang Long"
