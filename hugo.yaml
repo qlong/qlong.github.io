@@ -4,7 +4,7 @@ caches:
   images:
     dir: :cacheDir/images
 languageCode: "en-us"
-title: "Q's Engineering notes: data & lakes"
+title: "Q's tech notes"
 copyright: "© Qiegang Long"
 theme: "PaperMod"
 
