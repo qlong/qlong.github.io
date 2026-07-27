@@ -8,7 +8,7 @@ summary: "We open-sourced variant-conformance-benchmark, used it to surface two 
 
 In [March 2026](/posts/2026-03-30-variant-early-results/), our early benchmark numbers showed that Spark 4's native Variant type was not yet faster than JSON-as-string — shredded Variant was actually 46% *slower* overall on the GitHub Archive workload. We treated those numbers as a diagnostic, not a verdict, and noted the implementation was still maturing.
 
-Since then, the benchmark has shipped publicly and surfaced two problems in Spark's Variant optimizer — one of them silently defeating pushdown on nearly every analytical query. With both addressed, the picture inverts: Variant now beats string JSON on TPC-DS by a wide margin.
+Since then, the benchmark has shipped publicly and surfaced two problems in Spark's Variant optimizer — one of them silently defeating pushdown on nearly every analytical query. Both are now fixed and slated for Spark 4.3, and the picture inverts: Variant now beats string JSON on TPC-DS by a wide margin.
 
 ### The benchmark is open source
 
@@ -31,7 +31,7 @@ The `tpcds-flat` and `tpcds-grouped` strategies run 12 TPC-DS queries (q07, q12,
 
 ### What the benchmark surfaced
 
-Running these strategies against Spark 4 turned up two separate problems in the Variant optimizer. The first was a bug that skipped column pruning and, in a couple of cases, crashed or returned wrong results — now fixed. The second was a missed optimization that quietly disabled pushdown on almost every real query — fix under review, and the source of the speedup below.
+Running these strategies against Spark 4 turned up two separate problems in the Variant optimizer. The first was a bug that skipped column pruning and, in a couple of cases, crashed or returned wrong results. The second was a missed optimization that quietly disabled pushdown on almost every real query — the source of the speedup below. Both are now merged and will ship in Spark 4.3.
 
 #### SPARK-57499 — Column pruning skipped on DSv2 Variant scans
 
@@ -48,7 +48,7 @@ If you are running Spark 4.3.0 or later, you already have this fix.
 
 #### SPARK-58089 — Extraction pushdown doesn't reach through Aggregate, Sort, or Join
 
-**[SPARK-58089](https://issues.apache.org/jira/browse/SPARK-58089)** · **[PR apache/spark#57190](https://github.com/apache/spark/pull/57190)** · Improvement, fix under review
+**[SPARK-58089](https://issues.apache.org/jira/browse/SPARK-58089)** · **[PR apache/spark#57190](https://github.com/apache/spark/pull/57190)** · Improvement, Fixed, `fixVersion` 4.3.0
 
 This is the one with the bigger performance impact. Spark classifies it as an *improvement* rather than a bug — nothing crashes, and results are correct — but the missed optimization is large. The `tpcds-flat` and `tpcds-grouped` strategies exist precisely because they put `variant_get()` inside the kinds of operators real analytical queries use:
 
@@ -103,12 +103,12 @@ Compared to the string JSON baseline, **Variant with the fix is 41% faster overa
 
 The early March 2026 results were a diagnostic. Variant's type-safe extraction and shredded column layout mean the engine *should* skip full Parquet reads for selective filters — but only if the optimizer can see the `variant_get()` calls and push them into the scan. When the pruning bug and the pushdown gap blocked that path, shredded Variant paid the write-time cost without getting the read-time benefit, which is why it was *slower* than string.
 
-With SPARK-57499 fixed and SPARK-58089 in review:
+With both SPARK-57499 and SPARK-58089 fixed and shipping in Spark 4.3:
 
 - Column pruning no longer forces full-schema scans when some VARIANT columns are unreferenced.
 - Pushdown is no longer silently defeated for queries with `variant_get()` inside aggregates, sorts, or joins — which is nearly every real analytical query.
 
-If your workload uses `variant_get()` in GROUP BY, aggregation, or JOIN conditions against Spark 4, [SPARK-58089](https://issues.apache.org/jira/browse/SPARK-58089) is worth tracking for merge into a release.
+If your workload uses `variant_get()` in GROUP BY, aggregation, or JOIN conditions against Spark 4, both fixes land in Spark 4.3 — upgrading is what unlocks the speedup above.
 
 ### Try the benchmark on your data
 
@@ -116,4 +116,4 @@ The benchmark harness, query SQL, prep scripts, and result comparison tooling ar
 
 Contributions are welcome, too. The two most useful directions are **new engine adapters** (Trino, Flink, DuckDB, or anything else with a Variant path — the adapter interface is the plug-in point) and **new data strategies** (different JSON shapes, sizes, and query patterns). See `docs/adding-an-engine.md` and `docs/adding-a-strategy.md` to get started.
 
-Once SPARK-58089 lands in a release, re-running the benchmark against it on your own data is a concrete way to confirm the fix holds for your workload, not just for TPC-DS.
+Once Spark 4.3 is out, re-running the benchmark against it on your own data is a concrete way to confirm the fixes hold for your workload, not just for TPC-DS.
