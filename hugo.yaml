@@ -23,6 +23,9 @@ menus:
       weight: 20
 
 params:
+  label:
+    icon: /favicon.svg
+    iconHeight: 28
   mainSections:
     - posts
   description: "Engineering notes on lakehouse data processing — Spark, Iceberg, Parquet Variant, benchmarks, and related tooling."
