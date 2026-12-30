@@ -1,7 +1,7 @@
 ---
 title: "Multi-Table Transactions: The Open Lakehouse's Glaring Gap"
 date: 2026-12-30
-draft: true
+draft: false
 tags: ["iceberg", "polaris", "transactions", "lakehouse", "spark", "trino"]
 summary: "Proprietary platforms give you BEGIN/COMMIT across tables; the open lakehouse still doesn't. A working proof of concept on Apache Polaris, what has changed since Lakehouse Day EU in October, and the open proposal that needs your voice."
 ---
